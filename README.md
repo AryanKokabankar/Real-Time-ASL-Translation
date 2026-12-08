@@ -35,3 +35,15 @@ Unlike traditional computer vision models that rely on heavy raw video frames (C
 3. Install the required dependencies:
    ```bash
    pip install -r requirements.txt
+   ```
+
+## Running the demo
+
+Run `python realtime_inference.py` from the repository root. Press **T** to translate and **Q** to quit. Without a Gemini key, the webcam and ASL classifier still run, and **T** shows the raw recognized signs instead of refined English.
+
+To enable English refinement, create a key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` in the terminal that launches the demo:
+
+- Bash or zsh: `export GEMINI_API_KEY='YOUR_KEY'`
+- PowerShell: `$env:GEMINI_API_KEY = 'YOUR_KEY'`
+
+Replace the placeholder locally. Do not put the key in source code or commit it to Git.
