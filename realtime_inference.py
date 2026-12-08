@@ -11,14 +11,19 @@ mp_drawing = mp_solutions.drawing_utils
 
 from utils import normalize_hand, get_fingertip_distances
 
-genai.configure(api_key="AIzaSyAVsaDpZ3u71nT_cxxFFvK0ATlRAZXP8ik")
-gemini_refiner = genai.GenerativeModel('gemini-2.5-flash')
+gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
+gemini_refiner = None
+if gemini_api_key:
+    genai.configure(api_key=gemini_api_key)
+    gemini_refiner = genai.GenerativeModel("gemini-2.5-flash")
 
 def translate_gloss_to_english(gloss_buffer):
     if not gloss_buffer:
         return "No words detected."
         
     raw_gloss_string = " ".join(gloss_buffer)
+    if gemini_refiner is None:
+        return raw_gloss_string
     
     system_prompt = f"""
     You are an expert American Sign Language (ASL) translator. 
@@ -33,8 +38,8 @@ def translate_gloss_to_english(gloss_buffer):
     try:
         api_response = gemini_refiner.generate_content(system_prompt)
         return api_response.text.strip()
-    except Exception as e:
-        return f"LLM Error: {e}"
+    except Exception:
+        return "Gemini translation failed. Check your API configuration and try again."
 
 print("Loading Golden Build Attention-LSTM...")
 gloss_classifier = load_model('asl_hybrid_model.h5', compile=False) 
@@ -72,7 +77,10 @@ temporal_buffer = []
 gloss_sentence_buffer = []
 confidence_predictions = []
 CONFIDENCE_THRESHOLD = 0.75 
-final_english_output = "Waiting for translation... (Press 'T')"
+final_english_output = (
+    "Waiting for translation... (Press 'T')" if gemini_refiner is not None
+    else "Gemini off; press T to show raw signs."
+)
 
 cap = cv2.VideoCapture(0)
 
